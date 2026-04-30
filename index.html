@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Jacobian Learning Portal</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.8.0/math.js"></script>
+    
+    <style>
+        /* This is the CSS part - it makes the HTML look like a real website */
+        body { font-family: sans-serif; background-color: #f0f2f5; margin: 0; padding: 20px; color: #333; }
+        .page { max-width: 700px; margin: auto; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .hidden { display: none; }
+        .btn { background: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        .btn:hover { background: #0056b3; }
+        input { padding: 10px; width: 200px; border: 1px solid #ccc; border-radius: 5px; margin: 10px 0; }
+        .feedback { margin: 10px 0; font-weight: bold; }
+        .success { color: green; }
+        .error { color: red; }
+        h1 { color: #007bff; border-bottom: 2px solid #007bff; padding-bottom: 10px; }
+    </style>
+</head>
+<body>
+
+    <div class="page">
+        <div id="welcome-page">
+            <h1>Jacobian Matrix Lab</h1>
+            <h3>AIM</h3>
+            <p>To learn the transformation from Cartesian $(x,y)$ to Polar coordinates $(r, \theta)$ and calculate the Jacobian determinant.</p>
+            <button class="btn" onclick="showPage('theory-page')">Start Learning</button>
+        </div>
+
+        <div id="theory-page" class="hidden">
+            <h1>Theory</h1>
+            <p>The Jacobian represents how much the area of a shape is scaled when you change coordinate systems.</p>
+            <p>Formulas for Polar Coordinates:</p>
+            <ul>
+                <li><b>x = r * cos(θ)</b></li>
+                <li><b>y = r * sin(θ)</b></li>
+            </ul>
+            <button class="btn" onclick="showPage('test-page')">Take the Test</button>
+        </div>
+
+        <div id="test-page" class="hidden">
+            <h1>Interactive Test</h1>
+            <p>Total Score: <span id="score">0</span></p>
+
+            <div id="q1">
+                <p><b>Question 1:</b> What is the partial derivative of <b>x = r * cos(θ)</b> with respect to <b>r</b>?</p>
+                <input type="text" id="ans1" placeholder="Type answer here...">
+                <button class="btn" onclick="checkAnswer(1, 'cos(theta)')">Check Answer</button>
+                <div id="f1" class="feedback"></div>
+            </div>
+
+            <div id="q2" class="hidden">
+                <p><b>Question 2:</b> What is the partial derivative of <b>x = r * cos(θ)</b> with respect to <b>θ</b>?</p>
+                <input type="text" id="ans2" placeholder="Type answer here...">
+                <button class="btn" onclick="checkAnswer(2, '-r * sin(theta)')">Check Answer</button>
+                <div id="f2" class="feedback"></div>
+            </div>
+
+            <div id="final" class="hidden">
+                <h2 class="success">Well Done!</h2>
+                <p>You have mastered the basic partials for the Jacobian Polar transformation.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* This is the JavaScript part - it handles the points and the logic */
+        let currentScore = 0;
+
+        function showPage(pageId) {
+            document.getElementById('welcome-page').classList.add('hidden');
+            document.getElementById('theory-page').classList.add('hidden');
+            document.getElementById('test-page').classList.add('hidden');
+            document.getElementById(pageId).classList.remove('hidden');
+        }
+
+        function checkAnswer(qNum, correctFormula) {
+            const userInput = document.getElementById('ans' + qNum).value.toLowerCase().replace(/\s/g, '');
+            const feedback = document.getElementById('f' + qNum);
+
+            try {
+                // We use math.js to see if the user's math matches the correct math
+                const scope = { r: 5, theta: 0.8 };
+                const userVal = math.evaluate(userInput, scope);
+                const correctVal = math.evaluate(correctFormula, scope);
+
+                if (Math.abs(userVal - correctVal) < 0.01) {
+                    feedback.innerHTML = "Correct! +10 Points";
+                    feedback.className = "feedback success";
+                    currentScore += 10;
+                    document.getElementById('score').innerText = currentScore;
+                    
+                    // Show next question or final message
+                    if(qNum === 1) {
+                        document.getElementById('q2').classList.remove('hidden');
+                    } else {
+                        document.getElementById('final').classList.remove('hidden');
+                    }
+                } else {
+                    feedback.innerHTML = "Incorrect. Try again!";
+                    feedback.className = "feedback error";
+                }
+            } catch (err) {
+                feedback.innerHTML = "Error: Use 'theta' and '*' for multiplication.";
+                feedback.className = "feedback error";
+            }
+        }
+    </script>
+</body>
+</html>
